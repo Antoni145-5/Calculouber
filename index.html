@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalcUber - Calculadora de Corridas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .input-field {
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result-card {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stat-box {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-box:hover {
+            transform: scale(1.05);
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .history-item {
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-2">
+                🚗 CalcUber
+            </h1>
+            <p class="text-white text-lg md:text-xl opacity-90">
+                Calculadora Profissional de Corridas para Motoristas
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Main Calculator -->
+            <div class="lg:col-span-2">
+                <div class="glass rounded-3xl shadow-2xl p-6 md:p-8">
+                    <h2 class="text-2xl font-bold gradient-text mb-6">
+                        📊 Nova Corrida
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <!-- Distância -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                📍 Distância (km)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="distancia" 
+                                step="0.1" 
+                                placeholder="Ex: 15.5"
+                                class="input-field w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:outline-none"
+                            >
+                        </div>
+
+                        <!-- Tempo -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                ⏱️ Tempo (minutos)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="tempo" 
+                                step="1" 
+                                placeholder="Ex: 25"
+                                class="input-field w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:outline-none"
+                            >
+                        </div>
+
+                        <!-- Tarifa Base -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                💰 Tarifa Base (R$)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="tarifaBase" 
+                                step="0.01" 
+                                value="5.00"
+                                class="input-field w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:outline-none"
+                            >
+                        </div>
+
+                        <!-- Valor por KM -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                🛣️ Valor por KM (R$)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="valorKm" 
+                                step="0.01" 
+                                value="2.50"
+                                class="input-field w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:outline-none"
+                            >
+                        </div>
+
+                        <!-- Valor por Minuto -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                ⏰ Valor por Minuto (R$)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="valorMinuto" 
+                                step="0.01" 
+                                value="0.50"
+                                class="input-field w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:outline-none"
+                            >
+                        </div>
+
+                        <!-- Tarifa Dinâmica -->
+                        <div class="flex items-center justify-between bg-gradient-to-r from-purple-50 to-blue-50 p-4 rounded-xl">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700">
+                                    🔥 Tarifa Dinâmica
+                                </label>
+                                <p class="text-xs text-gray-500">Multiplicador de demanda</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="tarifaDinamica">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Multiplicador -->
+                        <div id="multiplicadorContainer" style="display: none;">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                ⚡ Multiplicador (x)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="multiplicador" 
+                                step="0.1" 
+                                value="1.5"
+                                min="1.0"
+                                max="5.0"
+                                class="input-field w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:outline-none"
+                            >
+                        </div>
+
+                        <!-- Custos Operacionais -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                ⛽ Custo Operacional por KM (R$)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="custoKm" 
+                                step="0.01" 
+                                value="0.80"
+                                class="input-field w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:outline-none"
+                            >
+                            <p class="text-xs text-gray-500 mt-1">Inclui combustível, manutenção e desgaste</p>
+                        </div>
+
+                        <!-- Comissão da Plataforma -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                📱 Comissão da Plataforma (%)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="comissao" 
+                                step="1" 
+                                value="25"
+                                min="0"
+                                max="100"
+                                class="input-field w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:outline-none"
+                            >
+                        </div>
+
+                        <!-- Botão Calcular -->
+                        <button 
+                            onclick="calcularCorrida()"
+                            class="btn-calculate w-full py-4 rounded-xl text-white font-bold text-lg shadow-lg mt-6"
+                        >
+                            Calcular Corrida
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results & Stats -->
+            <div class="space-y-6">
+                <!-- Resultado -->
+                <div id="resultadoCard" class="glass rounded-3xl shadow-2xl p-6 result-card" style="display: none;">
+                    <h3 class="text-xl font-bold gradient-text mb-4">💵 Resultado</h3>
+                    
+                    <div class="space-y-3">
+                        <div class="stat-box bg-gradient-to-r from-green-50 to-green-100 p-4 rounded-xl">
+                            <p class="text-sm text-gray-600 mb-1">Valor Total da Corrida</p>
+                            <p class="text-3xl font-bold text-green-600" id="valorTotal">R$ 0,00</p>
+                        </div>
+
+                        <div class="stat-box bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-xl">
+                            <p class="text-sm text-gray-600 mb-1">Seu Ganho Líquido</p>
+                            <p class="text-2xl font-bold text-blue-600" id="ganhoLiquido">R$ 0,00</p>
+                        </div>
+
+                        <div class="stat-box bg-gradient-to-r from-purple-50 to-purple-100 p-4 rounded-xl">
+                            <p class="text-sm text-gray-600 mb-1">Lucro Final</p>
+                            <p class="text-2xl font-bold text-purple-600" id="lucroFinal">R$ 0,00</p>
+                        </div>
+
+                        <div class="border-t pt-3 space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Comissão Plataforma:</span>
+                                <span class="font-semibold text-red-500" id="valorComissao">R$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Custo Operacional:</span>
+                                <span class="font-semibold text-orange-500" id="custoTotal">R$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Margem de Lucro:</span>
+                                <span class="font-semibold text-green-500" id="margemLucro">0%</span>
+                            </div>
+                        </div>
+
+                        <button 
+                            onclick="salvarHistorico()"
+                            class="w-full py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all"
+                        >
+                            💾 Salvar no Histórico
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dicas -->
+                <div class="glass rounded-3xl shadow-2xl p-6">
+                    <h3 class="text-xl font-bold gradient-text mb-4">💡 Dicas</h3>
+                    <ul class="space-y-3 text-sm text-gray-700">
+                        <li class="flex items-start">
+                            <span class="mr-2">✓</span>
+                            <span>Aceite corridas com tarifa dinâmica em horários de pico</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2">✓</span>
+                            <span>Calcule sempre seus custos operacionais</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2">✓</span>
+                            <span>Evite corridas muito curtas em áreas afastadas</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2">✓</span>
+                            <span>Mantenha registro de todas as corridas</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Histórico -->
+                <div class="glass rounded-3xl shadow-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold gradient-text">📋 Histórico</h3>
+                        <button 
+                            onclick="limparHistorico()"
+                            class="text-xs text-red-500 hover:text-red-700 font-semibold"
+                        >
+                            Limpar
+                        </button>
+                    </div>
+                    <div id="historicoContainer" class="space-y-2 max-h-96 overflow-y-auto">
+                        <p class="text-sm text-gray-500 text-center py-4">Nenhuma corrida registrada</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+            <div class="glass rounded-2xl p-4 text-center">
+                <p class="text-sm text-gray-600 mb-1">Total de Corridas</p>
+                <p class="text-2xl font-bold gradient-text" id="totalCorridas">0</p>
+            </div>
+            <div class="glass rounded-2xl p-4 text-center">
+                <p class="text-sm text-gray-600 mb-1">Ganhos Totais</p>
+                <p class="text-2xl font-bold text-green-600" id="ganhosTotais">R$ 0,00</p>
+            </div>
+            <div class="glass rounded-2xl p-4 text-center">
+                <p class="text-sm text-gray-600 mb-1">KM Rodados</p>
+                <p class="text-2xl font-bold text-blue-600" id="kmTotais">0 km</p>
+            </div>
+            <div class="glass rounded-2xl p-4 text-center">
+                <p class="text-sm text-gray-600 mb-1">Lucro Médio</p>
+                <p class="text-2xl font-bold text-purple-600" id="lucroMedio">R$ 0,00</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let historico = JSON.parse(localStorage.getItem('historicoCorridas')) || [];
+        
+        // Toggle tarifa dinâmica
+        document.getElementById('tarifaDinamica').addEventListener('change', function() {
+            document.getElementById('multiplicadorContainer').style.display = 
+                this.checked ? 'block' : 'none';
+        });
+
+        function calcularCorrida() {
+            const distancia = parseFloat(document.getElementById('distancia').value) || 0;
+            const tempo = parseFloat(document.getElementById('tempo').value) || 0;
+            const tarifaBase = parseFloat(document.getElementById('tarifaBase').value) || 0;
+            const valorKm = parseFloat(document.getElementById('valorKm').value) || 0;
+            const valorMinuto = parseFloat(document.getElementById('valorMinuto').value) || 0;
+            const custoKm = parseFloat(document.getElementById('custoKm').value) || 0;
+            const comissao = parseFloat(document.getElementById('comissao').value) || 0;
+            const tarifaDinamica = document.getElementById('tarifaDinamica').checked;
+            const multiplicador = tarifaDinamica ? parseFloat(document.getElementById('multiplicador').value) || 1 : 1;
+
+            if (distancia <= 0 || tempo <= 0) {
+                alert('Por favor, preencha distância e tempo corretamente!');
+                return;
+            }
+
+            // Cálculos
+            let valorBase = tarifaBase + (distancia * valorKm) + (tempo * valorMinuto);
+            let valorTotal = valorBase * multiplicador;
+            let valorComissao = valorTotal * (comissao / 100);
+            let ganhoLiquido = valorTotal - valorComissao;
+            let custoTotal = distancia * custoKm;
+            let lucroFinal = ganhoLiquido - custoTotal;
+            let margemLucro = (lucroFinal / valorTotal) * 100;
+
+            // Exibir resultados
+            document.getElementById('valorTotal').textContent = `R$ ${valorTotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('ganhoLiquido').textContent = `R$ ${ganhoLiquido.toFixed(2).replace('.', ',')}`;
+            document.getElementById('lucroFinal').textContent = `R$ ${lucroFinal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('valorComissao').textContent = `R$ ${valorComissao.toFixed(2).replace('.', ',')}`;
+            document.getElementById('custoTotal').textContent = `R$ ${custoTotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('margemLucro').textContent = `${margemLucro.toFixed(1)}%`;
+            
+            document.getElementById('resultadoCard').style.display = 'block';
+
+            // Armazenar último cálculo para salvar
+            window.ultimoCalculo = {
+                distancia,
+                tempo,
+                valorTotal,
+                ganhoLiquido,
+                lucroFinal,
+                data: new Date().toLocaleString('pt-BR')
+            };
+        }
+
+        function salvarHistorico() {
+            if (!window.ultimoCalculo) return;
+            
+            historico.unshift(window.ultimoCalculo);
+            if (historico.length > 20) historico = historico.slice(0, 20);
+            
+            localStorage.setItem('historicoCorridas', JSON.stringify(historico));
+            renderizarHistorico();
+            atualizarEstatisticas();
+            
+            // Feedback visual
+            const btn = event.target;
+            const textoOriginal = btn.textContent;
+            btn.textContent = '✓ Salvo!';
+            btn.classList.add('bg-green-500');
+            setTimeout(() => {
+                btn.textContent = textoOriginal;
+                btn.classList.remove('bg-green-500');
+            }, 2000);
+        }
+
+        function renderizarHistorico() {
+            const container = document.getElementById('historicoContainer');
+            
+            if (historico.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">Nenhuma corrida registrada</p>';
+                return;
+            }
+
+            container.innerHTML = historico.map((corrida, index) => `
+                <div class="history-item bg-white p-3 rounded-xl border border-gray-100 cursor-pointer">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <p class="text-xs text-gray-500">${corrida.data}</p>
+                            <p class="text-sm font-semibold">${corrida.distancia} km • ${corrida.tempo} min</p>
+                        </div>
+                        <button 
+                            onclick="removerCorrida(${index})"
+                            class="text-red-400 hover:text-red-600 text-xs"
+                        >✕</button>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-gray-600">Lucro:</span>
+                        <span class="font-bold ${corrida.lucroFinal >= 0 ? 'text-green-600' : 'text-red-600'}">
+                            R$ ${corrida.lucroFinal.toFixed(2).replace('.', ',')}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removerCorrida(index) {
+            historico.splice(index, 1);
+            localStorage.setItem('historicoCorridas', JSON.stringify(historico));
+            renderizarHistorico();
+            atualizarEstatisticas();
+        }
+
+        function limparHistorico() {
+            if (confirm('Deseja limpar todo o histórico?')) {
+                historico = [];
+                localStorage.removeItem('historicoCorridas');
+                renderizarHistorico();
+                atualizarEstatisticas();
+            }
+        }
+
+        function atualizarEstatisticas() {
+            const totalCorridas = historico.length;
+            const ganhosTotais = historico.reduce((sum, c) => sum + c.ganhoLiquido, 0);
+            const kmTotais = historico.reduce((sum, c) => sum + c.distancia, 0);
+            const lucroMedio = totalCorridas > 0 ? historico.reduce((sum, c) => sum + c.lucroFinal, 0) / totalCorridas : 0;
+
+            document.getElementById('totalCorridas').textContent = totalCorridas;
+            document.getElementById('ganhosTotais').textContent = `R$ ${ganhosTotais.toFixed(2).replace('.', ',')}`;
+            document.getElementById('kmTotais').textContent = `${kmTotais.toFixed(1)} km`;
+            document.getElementById('lucroMedio').textContent = `R$ ${lucroMedio.toFixed(2).replace('.', ',')}`;
+        }
+
+        // Inicializar
+        renderizarHistorico();
+        atualizarEstatisticas();
+    </script>
+</body>
+</html>
